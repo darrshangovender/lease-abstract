@@ -37,6 +37,27 @@ print(abstract.rent.value.amount_zar, abstract.rent.source_clause_id)   # 8500.0
 print(Summariser(abstract, report).for_tenant())
 ```
 
+## Web service
+
+For someone who will never open a terminal: a rental agent uploads the lease and reads the report.
+
+```bash
+pip install -e ".[web,pdf]"
+lease-abstract serve                # http://127.0.0.1:8000  (--host 0.0.0.0 in a container)
+```
+
+* `GET /` – upload a PDF or text file (up to 5 MB) or paste the lease, and pick tenant or landlord voice.
+* `POST /analyse` – one printable page: the findings worst-first with the statute and the fix, the plain-English summary, and the abstract with each value quoted from its clause.
+* `POST /api/analyse` – the same analysis as JSON (`file` or `text` form field). Interactive docs at `/docs`.
+
+```bash
+curl -F file=@demo/leases/04_deposit_forfeit.txt http://127.0.0.1:8000/api/analyse
+```
+
+What it does with a lease: reads it into memory, analyses it with the offline rules pipeline, sends the page, and forgets it. No database, no upload folder, no request logging, no model call. The HTML report shows ID numbers, phone numbers, emails and bank details as placeholders. Pages carry a Content-Security-Policy that forbids scripts.
+
+What it does not do yet: read scanned or photographed leases (it says so rather than returning an empty report), read `.docx` (paste the text), authenticate users or limit request rates. Put it behind a reverse proxy with TLS and a rate limit before exposing it to the internet.
+
 ## How it works
 
 ```mermaid

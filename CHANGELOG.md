@@ -3,6 +3,19 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.0] - 2026-12-19
+
+### Added
+- A web service (`lease-abstract serve`, optional `[web]` extra): upload a PDF or text
+  lease, or paste it, and get the compliance findings, the fixes, the plain-English summary
+  and the cited abstract as one printable page. `POST /api/analyse` returns the same as
+  JSON. Uploads are analysed in memory and never stored or logged; no model is called; the
+  HTML report replaces ID numbers, phone numbers, emails and bank details with placeholders.
+- `loader.load_pdf_bytes` for PDFs held in memory.
+
+### Fixed
+- `lease_abstract.__version__` said 0.1.0 while the package metadata said 0.1.1.
+
 ## [0.1.1] - 2026-10-14
 
 ### Fixed

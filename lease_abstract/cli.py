@@ -3,6 +3,7 @@
     lease-abstract extract lease.txt [--json]
     lease-abstract check lease.txt [--json] [--strict]
     lease-abstract summarise lease.txt --for tenant|landlord
+    lease-abstract serve [--host 127.0.0.1] [--port 8000]
 """
 
 from __future__ import annotations
@@ -79,11 +80,31 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("summarise", aliases=["summarize"], help="plain-English summary")
     s.add_argument("path")
     s.add_argument("--for", dest="audience", choices=["tenant", "landlord"], required=True)
+
+    w = sub.add_parser("serve", help="run the upload-and-report web service (needs the [web] extra)")
+    w.add_argument("--host", default="127.0.0.1", help="use 0.0.0.0 inside a container")
+    w.add_argument("--port", type=int, default=8000)
     return p
+
+
+def _serve(host: str, port: int) -> int:
+    try:
+        import uvicorn
+
+        from .web import create_app
+    except ImportError:
+        print("The web service needs the optional extra: pip install 'lease-abstract[web]'", file=sys.stderr)
+        return 2
+    # access_log=False: request lines are not needed and keeping logs empty of
+    # anything request-derived is the simplest POPIA position to defend.
+    uvicorn.run(create_app(), host=host, port=port, access_log=False)
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "serve":
+        return _serve(args.host, args.port)
     abstract, text = _run(args.path)
 
     if args.command == "extract":
